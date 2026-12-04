@@ -1,0 +1,16 @@
+.DS_Store
+*.log
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+coverage/
+dist/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.sqlite
+*.db

@@ -1,0 +1,18 @@
+{
+  "name": "AquaPulse",
+  "short_name": "AquaPulse",
+  "description": "Offline stormwater placement planner for rain gardens, bioswales, and tree trenches.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061311",
+  "theme_color": "#4ed5c2",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
