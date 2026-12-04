@@ -593,7 +593,10 @@
     const generated = runoffForDepth(state, normalizedDepthMm);
     const generatedBeforeWeighting = copyLoads(generated);
     let carry = emptyLoads();
+    let carryUntreatedVolumeM3 = 0;
+    let carryTreatedVolumeM3 = 0;
     let terminalOutflow = emptyLoads();
+    let firstTimeTreatedVolumeM3 = 0;
     const filteredAndRetained = {
       filteredVolumeM3: 0,
       retainedVolumeM3: 0,
@@ -604,8 +607,12 @@
     SITES.forEach((site) => {
       const local = localLoadsForSite(generatedBeforeWeighting, site);
       const routed = copyLoads(local);
+      let untreatedVolumeM3 = local.volumeM3;
+      let treatedVolumeM3 = 0;
       if (site.terminal) {
         addLoads(routed, carry);
+        untreatedVolumeM3 += carryUntreatedVolumeM3;
+        treatedVolumeM3 += carryTreatedVolumeM3;
       }
 
       let outflow = copyLoads(routed);
@@ -619,6 +626,11 @@
         filteredAndRetained.filteredVolumeM3 += capture.filteredVolumeM3;
         filteredAndRetained.retainedVolumeM3 += capture.retainedVolumeM3;
         addLoads(filteredAndRetained.captured, capture.captured);
+        firstTimeTreatedVolumeM3 += untreatedVolumeM3 * capture.captureRatio;
+        const nextUntreatedVolumeM3 = untreatedVolumeM3 * (1 - capture.captureRatio);
+        const nextTreatedVolumeM3 = Math.max(0, treatedVolumeM3 + untreatedVolumeM3 * capture.captureRatio - capture.retainedVolumeM3);
+        untreatedVolumeM3 = nextUntreatedVolumeM3;
+        treatedVolumeM3 = nextTreatedVolumeM3;
       }
 
       siteResults.push({
@@ -637,6 +649,8 @@
         terminalOutflow = copyLoads(outflow);
       } else {
         addLoads(carry, outflow);
+        carryUntreatedVolumeM3 += untreatedVolumeM3;
+        carryTreatedVolumeM3 += treatedVolumeM3;
       }
     });
 
@@ -646,6 +660,7 @@
       discharge: terminalOutflow,
       filteredVolumeM3: filteredAndRetained.filteredVolumeM3,
       retainedVolumeM3: filteredAndRetained.retainedVolumeM3,
+      firstTimeTreatedVolumeM3,
       captured: filteredAndRetained.captured,
       sites: siteResults
     };
@@ -663,6 +678,7 @@
     const capturedTotal = emptyLoads();
     let filteredVolumeM3 = 0;
     let retainedVolumeM3 = 0;
+    let firstTimeTreatedVolumeM3 = 0;
     const siteAnnual = {};
     const stormLadder = [];
 
@@ -687,6 +703,7 @@
       addLoads(capturedTotal, scaleLoads(eventResult.captured, expectedEvents));
       filteredVolumeM3 += eventResult.filteredVolumeM3 * expectedEvents;
       retainedVolumeM3 += eventResult.retainedVolumeM3 * expectedEvents;
+      firstTimeTreatedVolumeM3 += eventResult.firstTimeTreatedVolumeM3 * expectedEvents;
       eventResult.sites.forEach((siteResult) => {
         const annual = siteAnnual[siteResult.siteId];
         annual.routedVolumeM3 += siteResult.routed.volumeM3 * expectedEvents;
@@ -711,6 +728,7 @@
     const annualMaintenanceCost = installations.reduce((total, item) => total + item.annualMaintenanceCost, 0);
     const lifecycle10Cost = capitalCost + annualMaintenanceCost * 10;
     const filteredVolumeL = filteredVolumeM3 * LITERS_PER_M3;
+    const treatedAtLeastOnceL = firstTimeTreatedVolumeM3 * LITERS_PER_M3;
     const beforeRunoffVolumeL = generatedTotal.volumeM3 * LITERS_PER_M3;
     const afterRunoffVolumeL = dischargeTotal.volumeM3 * LITERS_PER_M3;
     const runoffReductionL = retainedVolumeM3 * LITERS_PER_M3;
@@ -755,6 +773,7 @@
       captured: {
         runoffReductionL,
         filteredVolumeL,
+        treatedAtLeastOnceL,
         tssKg: capturedTotal.tssKg,
         microplasticParticles: capturedTotal.microplasticParticles,
         nitrogenKg: capturedTotal.nitrogenKg,
@@ -763,6 +782,7 @@
       percentages: {
         runoffReduction: beforeRunoffVolumeL > 0 ? (runoffReductionL / beforeRunoffVolumeL) * 100 : 0,
         filteredOfBefore: beforeRunoffVolumeL > 0 ? (filteredVolumeL / beforeRunoffVolumeL) * 100 : 0,
+        treatedAtLeastOnceOfBefore: beforeRunoffVolumeL > 0 ? (treatedAtLeastOnceL / beforeRunoffVolumeL) * 100 : 0,
         tssCapture: generatedTotal.tssKg > 0 ? (capturedTotal.tssKg / generatedTotal.tssKg) * 100 : 0,
         microplasticCapture: generatedTotal.microplasticParticles > 0 ? (capturedTotal.microplasticParticles / generatedTotal.microplasticParticles) * 100 : 0,
         nitrogenCapture: generatedTotal.nitrogenKg > 0 ? (capturedTotal.nitrogenKg / generatedTotal.nitrogenKg) * 100 : 0,

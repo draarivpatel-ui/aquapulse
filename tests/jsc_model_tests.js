@@ -163,6 +163,27 @@
     assertNear(result.percentages.microplasticCapture, 49.60974661488829, 1e-9, 'microplastic capture percent');
   });
 
+  test('demo-treated-at-least-once-exact', () => {
+    var result = model.computePlan(model.createDemoState());
+    assertNear(result.captured.treatedAtLeastOnceL, 1702041.756191295, 1e-9, 'treated-at-least-once liters');
+    assertNear(result.percentages.treatedAtLeastOnceOfBefore, 57.45445331272816, 1e-9, 'treated-at-least-once percent');
+    assert(result.captured.treatedAtLeastOnceL < result.captured.filteredVolumeL, 'repeat treatment should exceed first-time treatment');
+  });
+
+  test('treated-at-least-once-stays-within-runoff-and-throughput', () => {
+    ['sand', 'loam', 'clay'].forEach((soil) => {
+      ['low', 'standard', 'high'].forEach((maintenance) => {
+        var state = model.createDemoState();
+        state.soil = soil;
+        state.maintenance = maintenance;
+        var result = model.computePlan(state);
+        assert(result.captured.treatedAtLeastOnceL + 1e-7 >= result.captured.runoffReductionL, 'treated volume below retained volume');
+        assert(result.captured.treatedAtLeastOnceL <= result.captured.filteredVolumeL + 1e-7, 'treated volume exceeds throughput');
+        assert(result.captured.treatedAtLeastOnceL <= result.before.runoffVolumeL + 1e-7, 'treated volume exceeds runoff');
+      });
+    });
+  });
+
   test('demo-costs-exact', () => {
     var result = model.computePlan(model.createDemoState());
     assertNear(result.costs.capitalCost, 33089.2, 1e-9, 'capital cost');

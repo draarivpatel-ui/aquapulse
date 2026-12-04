@@ -250,7 +250,7 @@
         </div>
         <div class="result-cards">
           <article><span>Runoff retained</span><strong id="retained-liters">--</strong><small id="retained-share">--</small></article>
-          <article><span>Water filtered</span><strong id="filtered-liters">--</strong><small id="filtered-share">--</small></article>
+          <article><span>Water filtered</span><strong id="filtered-liters">--</strong><small id="filtered-share">--</small><small id="treated-once-share">--</small></article>
           <article><span>Capital cost</span><strong id="capital-cost">--</strong><small id="maintenance-cost">--</small></article>
           <article><span>Cost per liter</span><strong id="cost-liter">--</strong><small id="cost-liter-detail">--</small></article>
         </div>
@@ -292,6 +292,7 @@
           <li>Storage is device area times ponding depth times void ratio. Infiltration during a seven-hour event is added to effective capture capacity.</li>
           <li>Capture rises exponentially with capacity relative to routed volume and is capped by practice type.</li>
           <li>Filtered liters are treatment throughput. Water treated at an upstream site and again at the outfall is counted twice, so filtered liters can exceed annual runoff. Retained liters are the subset held in soil or stone and therefore reduce runoff volume.</li>
+          <li>The treated-at-least-once share counts each liter only the first time it enters a practice, so repeat polishing at the outfall does not count the same water again.</li>
           <li>Removal rates are planning assumptions, not a substitute for site-specific engineering or water-quality sampling.</li>
         </ul>
         <div class="table-wrap" role="region" aria-label="Storm ladder table" tabindex="0">

@@ -857,6 +857,7 @@ tbody tr:last-child td {
 
 .big-comparison small,
 .result-cards small {
+  display: block;
   color: var(--muted);
   font-size: 0.72rem;
 }

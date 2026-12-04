@@ -42,7 +42,7 @@
       'area-out', 'rain-out', 'roof-out', 'pavement-out', 'landscape-out',
       'reset-plan', 'map-canvas', 'site-table-body', 'scenario-label',
       'before-runoff', 'after-runoff', 'bar-before', 'bar-after', 'retained-liters', 'retained-share',
-      'filtered-liters', 'filtered-share', 'capital-cost', 'maintenance-cost', 'cost-liter', 'cost-liter-detail',
+      'filtered-liters', 'filtered-share', 'treated-once-share', 'capital-cost', 'maintenance-cost', 'cost-liter', 'cost-liter-detail',
       'plan-advice', 'pollutant-body', 'marginal-body', 'storm-body',
       'copy-summary', 'download-json', 'print-brief', 'export-status', 'json-preview'
     ].forEach((id) => {
@@ -301,6 +301,7 @@
     els['retained-share'].textContent = percent(result.percentages.runoffReduction) + ' of before runoff';
     els['filtered-liters'].textContent = formatLiters(result.captured.filteredVolumeL);
     els['filtered-share'].textContent = throughputShare(result.percentages.filteredOfBefore) + ' of before runoff, counted as treatment throughput';
+    els['treated-once-share'].textContent = percent(result.percentages.treatedAtLeastOnceOfBefore) + ' of before runoff treated at least once';
     els['capital-cost'].textContent = formatMoney(result.costs.capitalCost);
     els['maintenance-cost'].textContent = formatMoney(result.costs.annualMaintenanceCost) + '/year maintenance';
     els['cost-liter'].textContent = formatCostPerLiter(result.costs.lifecycleCostPerLiterFiltered);
@@ -447,7 +448,7 @@
       captured: result.captured,
       percentages: result.percentages,
       costs: result.costs,
-      note: 'Planning estimate for a synthetic example catchment, generated locally. Filtered liters are treatment throughput and can count the same water more than once. Validate with field measurements and engineering review before construction.'
+      note: 'Planning estimate for a synthetic example catchment, generated locally. Filtered liters are treatment throughput and can count the same water more than once; treated-at-least-once volume counts it only the first time. Validate with field measurements and engineering review before construction.'
     };
   }
 

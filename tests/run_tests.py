@@ -184,14 +184,24 @@ def export_actions_present():
 @test('model-assumptions-disclosed')
 def model_assumptions_disclosed():
     html = read('index.html')
-    for phrase in ['six-bin storm ladder', 'seven-hour event', 'Filtered liters are treatment throughput', 'counted twice', 'not a substitute']:
+    for phrase in ['six-bin storm ladder', 'seven-hour event', 'Filtered liters are treatment throughput', 'counted twice', 'treated-at-least-once share', 'not a substitute']:
         assert phrase in html, phrase + ' missing from assumptions'
+
+
+@test('treated-at-least-once-share-surfaced')
+def treated_at_least_once_share_surfaced():
+    html = read('index.html')
+    app = read('app.js')
+    model = read('model.js')
+    assert 'id="treated-once-share"' in html, 'first-time treated output element missing'
+    assert "els['treated-once-share'].textContent" in app, 'first-time treated renderer missing'
+    assert 'treatedAtLeastOnceOfBefore' in model and 'treatedAtLeastOnceL' in model, 'first-time treated model output missing'
 
 
 @test('readme-complete')
 def readme_complete():
     text = read('README.md')
-    for phrase in ['no build step', 'python3 tests/run_tests.py', 'Start 30-second Judge Demo', 'cost per liter', 'not a substitute', 'High maintenance', 'synthetic example']:
+    for phrase in ['no build step', 'python3 tests/run_tests.py', 'Start 30-second Judge Demo', 'cost per liter', 'not a substitute', 'High maintenance', 'synthetic example', 'Treated at least once']:
         assert phrase in text, phrase + ' missing from README'
 
 
@@ -525,6 +535,7 @@ def browser_smoke_render():
     assert 'Synthetic example.' in dom and 'not measurements of a real place' in dom, 'visible synthetic-example disclosure missing'
     assert 'with Standard maintenance selected' in dom, 'estimate card does not name the default maintenance plan'
     assert 'counted as treatment throughput' in dom, 'throughput definition missing next to the filtered share'
+    assert 'treated at least once' in dom, 'first-time treated share missing'
 
 
 @test('browser-smoke-judge-demo')

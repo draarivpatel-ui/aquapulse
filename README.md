@@ -42,6 +42,7 @@ Quote the 42.3% runoff-retention figure only together with its High maintenance 
 | Before runoff | Modeled annual liters reaching the waterway without the selected portfolio |
 | After runoff | Before runoff minus water retained in soil or stone storage |
 | Filtered liters | Treatment throughput entering one or more practices, including water that may be slowly released cleaner. Water treated upstream and again at the outfall is counted twice, so this can exceed annual runoff |
+| Treated at least once | Modeled annual liters entering at least one practice, with repeat polishing counted only the first time |
 | TSS capture | Modeled kilograms of total suspended solids removed from discharge |
 | Microplastic capture | Modeled particle count removed from discharge |
 | Nutrient capture | Modeled kilograms of total nitrogen and total phosphorus removed from discharge |
@@ -62,6 +63,7 @@ AquaPulse uses a transparent deterministic planning model in `model.js`:
 - Direct event-depth inputs outside the interactive ladder are normalized to a finite 0 to 500 mm planning range before calculation.
 - TSS, microplastic, nitrogen, and phosphorus removal use fixed practice-specific treatment assumptions.
 - Upstream outflow routes to the outfall bench, so distributed and downstream practices interact instead of being scored independently.
+- Never-treated and previously treated water are tracked separately, so the treated-at-least-once total counts repeat polishing only once.
 - The empty-portfolio case closes mass balance: after runoff equals before runoff, and captured loads are zero.
 
 The result is useful for comparison and communication. It is not a substitute for infiltration testing, utility locating, hydraulic design, local permits, or professional engineering review.
