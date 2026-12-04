@@ -49,6 +49,7 @@ AquaPulse uses a transparent deterministic planning model in `model.js`:
 - Device storage is estimated as footprint area times ponding depth times void ratio.
 - Soil infiltration during a seven-hour event is added to effective storage.
 - Capture rises exponentially with the ratio of effective capacity to routed event volume and is capped by practice type.
+- Direct event-depth inputs outside the interactive ladder are normalized to a finite 0 to 500 mm planning range before calculation.
 - TSS, microplastic, nitrogen, and phosphorus removal use fixed practice-specific treatment assumptions.
 - Upstream outflow routes to the outfall bench, so distributed and downstream practices interact instead of being scored independently.
 - The empty-portfolio case closes mass balance: after runoff equals before runoff, and captured loads are zero.

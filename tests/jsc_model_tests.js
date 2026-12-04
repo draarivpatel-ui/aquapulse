@@ -284,6 +284,33 @@
     assert(smallRatio > largeRatio, 'small storms should be easier to retain');
   });
 
+  test('invalid-storm-depths-normalize-to-zero', () => {
+    var state = model.createDemoState();
+    [NaN, Infinity, -Infinity, -1].forEach((depth) => {
+      var loads = model.runoffForDepth(state, depth);
+      assertEqual(loads.volumeM3, 0, 'runoff volume for depth ' + String(depth));
+      assertEqual(loads.tssKg, 0, 'TSS for depth ' + String(depth));
+      var event = model.processStormEvent(state, depth);
+      assertEqual(event.depthMm, 0, 'normalized depth for ' + String(depth));
+      finiteDeep(event, 'event-' + String(depth));
+    });
+  });
+
+  test('extreme-storm-depth-is-capped-and-finite', () => {
+    var event = model.processStormEvent(model.createDemoState(), 1e308);
+    assertEqual(event.depthMm, model.MAX_STORM_DEPTH_MM, 'storm depth cap');
+    finiteDeep(event, 'extreme-event');
+    assert(event.generated.volumeM3 > 0, 'capped storm should still generate finite runoff');
+  });
+
+  test('zero-storm-depth-preserves-empty-event-mass-balance', () => {
+    var event = model.processStormEvent(model.createDemoState(), 0);
+    assertEqual(event.generated.volumeM3, 0, 'zero-depth generated volume');
+    assertEqual(event.discharge.volumeM3, 0, 'zero-depth discharge volume');
+    assertEqual(event.retainedVolumeM3, 0, 'zero-depth retained volume');
+    finiteDeep(event, 'zero-event');
+  });
+
   test('all-demo-results-finite', () => {
     finiteDeep(model.computePlan(model.createDemoState()), 'result');
   });

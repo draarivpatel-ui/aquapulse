@@ -4,6 +4,7 @@
 
   const VERSION = '1.0.0';
   const EVENT_HOURS = 7;
+  const MAX_STORM_DEPTH_MM = 500;
   const CAPTURE_SHAPE = 2.35;
   const LITERS_PER_M3 = 1000;
 
@@ -340,6 +341,10 @@
     return Number.isFinite(numeric) ? numeric : fallback;
   }
 
+  function normalizeStormDepth(depthMm) {
+    return clamp(numberOr(depthMm, 0), 0, MAX_STORM_DEPTH_MM);
+  }
+
   function round(value, digits) {
     const scale = Math.pow(10, digits);
     return Math.round((value + Number.EPSILON) * scale) / scale;
@@ -486,6 +491,7 @@
     const state = normalizeState(stateInput);
     const soil = SOILS[state.soil];
     const slope = SLOPES[state.slope];
+    const normalizedDepthMm = normalizeStormDepth(depthMm);
     const result = emptyLoads();
 
     SURFACE_ORDER.forEach((surfaceKey) => {
@@ -496,7 +502,7 @@
         coefficient *= soil.runoffFactor;
       }
       coefficient = clamp(coefficient, 0.02, 0.95);
-      const volumeM3 = areaM2 * coefficient * (depthMm / 1000);
+      const volumeM3 = areaM2 * coefficient * (normalizedDepthMm / 1000);
       const liters = volumeM3 * LITERS_PER_M3;
       result.volumeM3 += volumeM3;
       result.tssKg += (liters * surface.tssMgL) / 1000000;
@@ -583,7 +589,8 @@
 
   function processStormEvent(stateInput, depthMm) {
     const state = normalizeState(stateInput);
-    const generated = runoffForDepth(state, depthMm);
+    const normalizedDepthMm = normalizeStormDepth(depthMm);
+    const generated = runoffForDepth(state, normalizedDepthMm);
     const generatedBeforeWeighting = copyLoads(generated);
     let carry = emptyLoads();
     let terminalOutflow = emptyLoads();
@@ -634,7 +641,7 @@
     });
 
     return {
-      depthMm,
+      depthMm: normalizedDepthMm,
       generated: generatedBeforeWeighting,
       discharge: terminalOutflow,
       filteredVolumeM3: filteredAndRetained.filteredVolumeM3,
@@ -834,6 +841,7 @@
   const api = {
     VERSION,
     EVENT_HOURS,
+    MAX_STORM_DEPTH_MM,
     CAPTURE_SHAPE,
     SURFACES,
     SURFACE_ORDER,

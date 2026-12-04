@@ -338,6 +338,23 @@ def print_support_present():
     assert 'print-brief' in html, 'print button missing'
 
 
+@test('mobile-grid-tracks-cannot-clip-content')
+def mobile_grid_tracks_cannot_clip_content():
+    css = read('styles.css')
+    assert re.search(r'\.hero-copy,\s*\.proof-card,\s*\.panel\s*\{\s*min-width:\s*0;', css), 'grid items do not release their automatic minimum width'
+    tablet = re.search(r'@media \(max-width: 1120px\) \{(.*?)\n\}', css, re.S)
+    mobile = re.search(r'@media \(max-width: 780px\) \{(.*?)\n\}', css, re.S)
+    assert tablet, '1120px media block missing'
+    assert mobile, '780px media block missing'
+    assert 'grid-template-columns: minmax(0, 1fr);' in tablet.group(1), 'tablet single-column grid can still force overflow'
+    assert 'grid-template-columns: minmax(0, 1fr);' in mobile.group(1), 'mobile single-column grid can still force overflow'
+    map_rule = re.search(r'\.map-canvas \{(.*?)\n  \}', mobile.group(1), re.S)
+    assert map_rule, 'mobile map sizing rule missing'
+    assert 'aspect-ratio: auto;' in map_rule.group(1), 'mobile map aspect ratio can force a 512px width'
+    assert re.search(r'\.site-node \{(.*?)\n  \}', mobile.group(1), re.S) and 'width: 2.75rem;' in re.search(r'\.site-node \{(.*?)\n  \}', mobile.group(1), re.S).group(1), 'mobile map nodes are not compact enough to avoid overlap'
+    assert re.search(r'\.node-name,\s*\.node-footprint \{\s*display:\s*none;', mobile.group(1), re.S), 'mobile map labels must yield to the accessible table below'
+
+
 @test('proof-json-has-no-wall-clock')
 def proof_json_has_no_wall_clock():
     app = read('app.js')

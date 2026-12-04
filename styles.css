@@ -150,6 +150,12 @@ main {
   box-shadow: var(--shadow);
 }
 
+.hero-copy,
+.proof-card,
+.panel {
+  min-width: 0;
+}
+
 .hero-copy {
   padding: clamp(1.4rem, 3vw, 2.6rem);
   border-radius: var(--radius-lg);
@@ -982,7 +988,7 @@ tbody tr:last-child td {
   .hero,
   .planner-grid,
   .action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .proof-card {
@@ -1012,27 +1018,38 @@ tbody tr:last-child td {
   .evidence-grid,
   .assumptions ul,
   .demo-steps {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .proof-grid,
   .result-cards,
   .big-comparison {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .map-canvas {
+    height: 320px;
     min-height: 320px;
+    aspect-ratio: auto;
   }
 
   .site-node {
-    width: 5.2rem;
-    min-height: 4rem;
-    padding: 0.35rem;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.2rem;
+    border-radius: 50%;
+    place-items: center;
   }
 
-  .node-name {
-    font-size: 0.58rem;
+  .node-type {
+    width: 1.55rem;
+    height: 1.55rem;
+    font-size: 0.62rem;
+  }
+
+  .node-name,
+  .node-footprint {
+    display: none;
   }
 }
 
