@@ -84,14 +84,14 @@ def hero_and_judge_demo_above_fold():
     hero = html[hero_start:hero_end]
     assert 'Start 30-second Judge Demo' in hero, 'judge demo button is not in hero'
     assert 'Every storm turns roofs' in hero, 'problem framing is not in hero'
-    assert 'proof-card' in hero, 'proof card is not in hero'
+    assert 'estimate-card' in hero, 'estimate card is not in hero'
     assert hero_start < html.index('class="problem-strip"'), 'hero should precede supporting details'
 
 
-@test('proof-card-structure-complete')
-def proof_card_structure_complete():
+@test('estimate-card-structure-complete')
+def estimate_card_structure_complete():
     html = read('index.html')
-    for token in ['proof-runoff', 'proof-tss', 'proof-mp', 'proof-cost', 'proof-code', 'Live proof card']:
+    for token in ['estimate-runoff', 'estimate-tss', 'estimate-mp', 'estimate-cost', 'estimate-code', 'Live estimate card']:
         assert token in html, token + ' missing'
 
 
@@ -177,29 +177,46 @@ def export_actions_present():
     app = read('app.js')
     for control_id in ['copy-summary', 'download-json', 'print-brief', 'json-preview']:
         assert f'id="{control_id}"' in html, control_id + ' missing'
-    assert 'deterministicProofCode' in app, 'deterministic JSON proof key missing'
+    assert 'deterministicSummaryCode' in app, 'deterministic JSON estimate key missing'
     assert 'Blob' in app and 'download' in app, 'local download implementation missing'
 
 
 @test('model-assumptions-disclosed')
 def model_assumptions_disclosed():
     html = read('index.html')
-    for phrase in ['six-bin storm ladder', 'seven-hour event', 'Filtered liters are treatment throughput', 'not a substitute']:
+    for phrase in ['six-bin storm ladder', 'seven-hour event', 'Filtered liters are treatment throughput', 'counted twice', 'not a substitute']:
         assert phrase in html, phrase + ' missing from assumptions'
 
 
 @test('readme-complete')
 def readme_complete():
     text = read('README.md')
-    for phrase in ['no build step', 'python3 tests/run_tests.py', 'Start 30-second Judge Demo', 'cost per liter', 'not a substitute']:
+    for phrase in ['no build step', 'python3 tests/run_tests.py', 'Start 30-second Judge Demo', 'cost per liter', 'not a substitute', 'High maintenance', 'synthetic example']:
         assert phrase in text, phrase + ' missing from README'
 
 
 @test('submission-pack-complete')
 def submission_pack_complete():
     text = read('SUBMISSION_PACK.md')
-    for phrase in ['February 5, 2027', '$10,000', '90-day solo pilot plan', 'Total | $10,000', 'Measurement framework', 'Submission checklist']:
+    for phrase in ['February 5, 2027', '$10,000', '90-day solo pilot plan', 'Total | `$10,000`', 'Measurement framework', 'Submission checklist']:
         assert phrase in text, phrase + ' missing from submission pack'
+    # Contest facts must name the official source and the date it was checked.
+    assert 'Sources, checked ' in text, 'contest facts have no source and check date'
+    assert 'https://www.nationalgeographic.org/explore/programs/slingshot' in text, 'official program page is not cited'
+    assert 'Participant Toolkit' in text, 'official participant toolkit is not cited'
+    assert 'High maintenance' in text, 'maintenance assumption is not stated with the headline figure'
+
+
+@test('dollar-amounts-are-backticked-in-markdown')
+def dollar_amounts_are_backticked_in_markdown():
+    # Two bare dollar signs on one line can be misread as math delimiters.
+    for name in ['README.md', 'SUBMISSION_PACK.md', 'SLINGSHOT_1MIN_VIDEO_SCRIPT.md']:
+        for line_number, line in enumerate(read(name).splitlines(), start=1):
+            for match in re.finditer(r'\$[\d,]+', line):
+                start = match.start()
+                end = match.end()
+                wrapped = start > 0 and end < len(line) and line[start - 1] == '`' and line[end] == '`'
+                assert wrapped, '%s line %d has an unwrapped dollar amount' % (name, line_number)
 
 
 @test('video-script-plain-ascii')
@@ -219,9 +236,45 @@ def video_script_length_and_structure():
     spoken = match.group(1).strip()
     words = spoken.split()
     assert 130 <= len(words) <= 150, 'spoken script should be 130-150 words, got ' + str(len(words))
-    assert "Hi, I'm Aariv." in spoken, 'opening missing'
+    # The script may be published, so it opens with a neutral greeting and never
+    # introduces the speaker by name.  Match the self-introduction shape rather
+    # than any particular name, so the test itself holds no personal data.
+    assert re.match(r'(?i)^(hi|hello|hey)\b', spoken), 'neutral opening greeting missing'
+    for pattern in [
+        r"\bI\s*'?m\s+[A-Z][A-Za-z'-]*",
+        r'\bmy name is\s+\w',
+        r'\bI am\s+[A-Z][a-z]+\b',
+        r'\bcall me\s+\w',
+    ]:
+        assert not re.search(pattern, spoken), 'script introduces the speaker by name: /' + pattern + '/'
     assert 'Join me:' in spoken, 'call to action missing'
+    assert 'High maintenance' in spoken, 'maintenance assumption missing from the headline claim'
     assert '0:00 to 0:08' in text and '0:42 to 0:58' in text, 'timing cues missing'
+
+
+@test('no-personal-name-introductions-anywhere')
+def no_personal_name_introductions_anywhere():
+    # A pattern guard against reintroducing a first name, not a search for one
+    # specific value.  The test runner itself is excluded because it holds the
+    # patterns.
+    patterns = [
+        re.compile(r"\bI\s*'?m\s+[A-Z][A-Za-z'-]*\s*[.!]"),
+        re.compile(r'\bmy name is\s+\w', re.I),
+        re.compile(r'\bI am\s+[A-Z][a-z]+\s*[.!]'),
+    ]
+    hits = []
+    for path in repo_files():
+        relative = str(path.relative_to(ROOT))
+        if relative == 'tests/run_tests.py' or path.suffix not in ('.md', '.html', '.js', '.css', '.json'):
+            continue
+        try:
+            text = path.read_text(encoding='utf-8')
+        except UnicodeDecodeError:
+            continue
+        for pattern in patterns:
+            if pattern.search(text):
+                hits.append(relative)
+    assert not hits, 'self-introduction by name found in: ' + ', '.join(hits)
 
 
 @test('video-script-has-no-special-dashes-or-pictures')
@@ -237,6 +290,10 @@ def video_script_has_no_special_dashes_or_pictures():
 def gitignore_protects_local_files():
     text = read('.gitignore')
     for entry in ['.DS_Store', '.env', '*.key', '*.pem', '__pycache__/']:
+        assert entry in text, entry + ' missing from .gitignore'
+    # The browser smoke tests write these harness files into the repository
+    # root. An interrupted run must not leave them showing as untracked.
+    for entry in ['.demo-smoke.tmp.html', '.demo-smoke.js', '.interaction-smoke.tmp.html', '.interaction-smoke.js']:
         assert entry in text, entry + ' missing from .gitignore'
 
 
@@ -341,7 +398,7 @@ def print_support_present():
 @test('mobile-grid-tracks-cannot-clip-content')
 def mobile_grid_tracks_cannot_clip_content():
     css = read('styles.css')
-    assert re.search(r'\.hero-copy,\s*\.proof-card,\s*\.panel\s*\{\s*min-width:\s*0;', css), 'grid items do not release their automatic minimum width'
+    assert re.search(r'\.hero-copy,\s*\.estimate-card,\s*\.panel\s*\{\s*min-width:\s*0;', css), 'grid items do not release their automatic minimum width'
     tablet = re.search(r'@media \(max-width: 1120px\) \{(.*?)\n\}', css, re.S)
     mobile = re.search(r'@media \(max-width: 780px\) \{(.*?)\n\}', css, re.S)
     assert tablet, '1120px media block missing'
@@ -355,12 +412,68 @@ def mobile_grid_tracks_cannot_clip_content():
     assert re.search(r'\.node-name,\s*\.node-footprint \{\s*display:\s*none;', mobile.group(1), re.S), 'mobile map labels must yield to the accessible table below'
 
 
-@test('proof-json-has-no-wall-clock')
-def proof_json_has_no_wall_clock():
+@test('estimate-json-has-no-wall-clock')
+def estimate_json_has_no_wall_clock():
     app = read('app.js')
-    section = re.search(r'function proofSummary\(result\) \{(.*?)\n  \}', app, re.S)
-    assert section, 'proofSummary missing'
-    assert 'Date' not in section.group(1) and 'performance.now' not in section.group(1), 'proof summary includes wall-clock data'
+    section = re.search(r'function estimateSummary\(result\) \{(.*?)\n  \}', app, re.S)
+    assert section, 'estimateSummary missing'
+    assert 'Date' not in section.group(1) and 'performance.now' not in section.group(1), 'estimate summary includes wall-clock data'
+
+
+@test('synthetic-example-disclosure-is-visible-text')
+def synthetic_example_disclosure_is_visible_text():
+    # Strip every tag so attribute values such as aria-label cannot satisfy this.
+    html = read('index.html')
+    panel_start = html.index('id="map-title"')
+    panel_end = html.index('id="site-table"')
+    visible = re.sub(r'<[^>]+>', ' ', html[panel_start:panel_end])
+    visible = re.sub(r'\s+', ' ', visible)
+    assert 'Synthetic example.' in visible, 'map panel has no visible synthetic-example sentence'
+    assert 'not measurements of a real place' in visible, 'disclosure does not say the data are invented'
+    footer_visible = re.sub(r'<[^>]+>', ' ', html[html.index('<footer'):])
+    assert 'synthetic example' in footer_visible.lower(), 'footer does not repeat the synthetic-example disclosure'
+
+
+@test('maintenance-assumption-accompanies-the-headline-numbers')
+def maintenance_assumption_accompanies_the_headline_numbers():
+    html = read('index.html')
+    app = read('app.js')
+    readme = read('README.md')
+    pack = read('SUBMISSION_PACK.md')
+    script = read('SLINGSHOT_1MIN_VIDEO_SCRIPT.md')
+    # The demo selects High maintenance, so every place that presents the demo
+    # headline must say so.
+    assert 'with High maintenance selected' in html, 'page does not state the demo maintenance plan'
+    assert 'with the High maintenance plan selected' in app, 'demo step 2 does not state the maintenance plan'
+    assert 'MAINTENANCE[result.input.maintenance].label' in app, 'estimate card does not name the active maintenance plan'
+    assert 'with the High maintenance plan selected' in script, 'video script does not state the maintenance plan'
+    for phrase in ['High (used by the demo)', 'Standard (application default)', '42.3%', '39.5%', '34.0%']:
+        assert phrase in readme, 'README maintenance table is missing ' + phrase
+    assert 'holds only with High maintenance selected' in pack, 'submission pack does not tie 42.3% to High maintenance'
+    assert re.search(r'with the High maintenance plan selected.*more than two fifths', script, re.S), 'script quotes the headline without its assumption'
+
+
+@test('particle-count-wording-matches-the-model')
+def particle_count_wording_matches_the_model():
+    html = read('index.html')
+    assert 'trillion' not in html.lower(), 'page still describes particle counts as trillions'
+    assert 'particle counts in the millions to hundreds of millions' in html, 'particle-count magnitude is not described correctly'
+
+
+@test('modeled-results-are-called-estimates-not-proof')
+def modeled_results_are_called_estimates_not_proof():
+    # A hash of rounded outputs cannot show whether the model is right, so no
+    # user-facing file may call the results a proof.
+    hits = []
+    for name in ['index.html', 'app.js', 'model.js', 'styles.css', 'sw.js', 'README.md', 'SUBMISSION_PACK.md', 'SLINGSHOT_1MIN_VIDEO_SCRIPT.md']:
+        if 'proof' in read(name).lower():
+            hits.append(name)
+    assert not hits, 'proof wording remains in: ' + ', '.join(hits)
+    html = read('index.html')
+    for token in ['Live estimate card', 'Deterministic summary code', 'Copy JSON estimate']:
+        assert token in html, token + ' missing'
+    app = read('app.js')
+    assert 'aquapulse-action-estimate.json' in app, 'export file name still calls the results a proof'
 
 
 class QuietRequestHandler(http.server.SimpleHTTPRequestHandler):
@@ -405,9 +518,13 @@ def browser_smoke_render():
     assert 'AquaPulseModel did not load' not in dom, 'model failed in browser'
     assert dom.count('data-site-select=') == 7, 'expected 7 site selectors, got ' + str(dom.count('data-site-select='))
     assert dom.count('class="site-node') == 7, 'expected 7 map nodes, got ' + str(dom.count('class="site-node'))
-    assert 'id="proof-code">AP-' in dom and 'id="proof-code">AP-0000000' not in dom, 'proof code did not render'
+    assert 'id="estimate-code">AP-' in dom and 'id="estimate-code">AP-0000000' not in dom, 'summary code did not render'
     assert 'id="before-runoff">2.96 million L' in dom, 'expected deterministic before-runoff render'
-    assert 'deterministicProofCode' in dom, 'JSON proof preview did not render'
+    assert 'deterministicSummaryCode' in dom, 'JSON estimate preview did not render'
+    # The disclosure and the maintenance assumption must survive into the live DOM.
+    assert 'Synthetic example.' in dom and 'not measurements of a real place' in dom, 'visible synthetic-example disclosure missing'
+    assert 'with Standard maintenance selected' in dom, 'estimate card does not name the default maintenance plan'
+    assert 'counted as treatment throughput' in dom, 'throughput definition missing next to the filtered share'
 
 
 @test('browser-smoke-judge-demo')
@@ -425,7 +542,10 @@ def browser_smoke_judge_demo():
         harness_js.unlink(missing_ok=True)
     assert 'Judge demo complete' in dom, 'judge demo did not finish'
     assert 'Replay 30-second Judge Demo' in dom, 'replay state missing'
-    assert 'AP-087BT4S' in dom, 'deterministic demo proof code missing'
+    assert 'AP-087BT4S' in dom, 'deterministic demo summary code missing'
+    # The demo headline is a High maintenance result, and the live page says so.
+    assert 'with High maintenance selected' in dom, 'estimate card does not name the demo maintenance plan'
+    assert 'calculated with High maintenance selected' in dom, 'demo completion message omits the maintenance plan'
     assert 'id="demo-countdown">Done' in dom, 'demo countdown did not finish'
 
 
@@ -444,7 +564,7 @@ def browser_smoke_placement_and_input_interaction():
         harness_js.unlink(missing_ok=True)
     assert 'Roof leader court, Tree trench' in dom, 'map click did not cycle placement'
     assert '6,000 m2' in dom, 'area input did not update output'
-    assert 'AP-08ON4LJ' in dom, 'interactive deterministic proof regression missing'
+    assert 'AP-08ON4LJ' in dom, 'interactive deterministic summary code regression missing'
 
 
 def run_python_tests():

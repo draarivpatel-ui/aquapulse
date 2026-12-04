@@ -11,11 +11,11 @@
   const DEMO_STEP_SECONDS = 5;
   const DEMO_MESSAGES = [
     'Step 1: pavement turns rain into a fast first-flush pollution pulse.',
-    'Step 2: five small green filters are placed at source-control and hot-spot locations.',
+    'Step 2: five small green filters are placed at source-control and hot-spot locations, with the High maintenance plan selected.',
     'Step 3: the storm ladder routes small and large storms through the connected network.',
     'Step 4: liters retained, liters filtered, and pollutant capture are calculated together.',
     'Step 5: ten-year lifecycle cost is divided by treatment throughput for a comparable metric.',
-    'Step 6: the proof card is final. Change any input and it recalculates locally.'
+    'Step 6: the estimate card is complete. Change any input and it recalculates locally.'
   ];
 
   const state = {
@@ -37,7 +37,7 @@
   function collectElements() {
     [
       'judge-demo', 'demo-status', 'demo-countdown', 'demo-bar', 'demo-steps',
-      'proof-runoff', 'proof-tss', 'proof-mp', 'proof-cost', 'proof-code', 'proof-live',
+      'estimate-runoff', 'estimate-tss', 'estimate-mp', 'estimate-cost', 'estimate-code', 'estimate-live', 'estimate-note',
       'scenario', 'area', 'rain', 'roof', 'pavement', 'landscape', 'soil', 'slope', 'maintenance',
       'area-out', 'rain-out', 'roof-out', 'pavement-out', 'landscape-out',
       'reset-plan', 'map-canvas', 'site-table-body', 'scenario-label',
@@ -98,6 +98,12 @@
 
   function percent(value) {
     return fmt1.format(value) + '%';
+  }
+
+  function throughputShare(value) {
+    // Filtered liters are treatment throughput. Water treated upstream and again
+    // at the outfall is counted twice, so the share can exceed all runoff.
+    return value > 100 ? '100% or more' : percent(value);
   }
 
   function fillSelect(select, values) {
@@ -270,12 +276,17 @@
     });
   }
 
-  function updateProof(result) {
-    els['proof-runoff'].textContent = percent(result.percentages.runoffReduction) + ' less runoff';
-    els['proof-tss'].textContent = percent(result.percentages.tssCapture) + ' captured';
-    els['proof-mp'].textContent = percent(result.percentages.microplasticCapture) + ' captured';
-    els['proof-cost'].textContent = formatCostPerLiter(result.costs.lifecycleCostPerLiterFiltered);
-    els['proof-code'].textContent = result.proofCode;
+  function updateEstimate(result) {
+    els['estimate-runoff'].textContent = percent(result.percentages.runoffReduction) + ' less runoff';
+    els['estimate-tss'].textContent = percent(result.percentages.tssCapture) + ' captured';
+    els['estimate-mp'].textContent = percent(result.percentages.microplasticCapture) + ' captured';
+    els['estimate-cost'].textContent = formatCostPerLiter(result.costs.lifecycleCostPerLiterFiltered);
+    els['estimate-code'].textContent = result.summaryCode;
+    // The headline numbers depend on the maintenance plan, so the card names it.
+    els['estimate-note'].textContent = 'Planning estimate for the '
+      + model.SCENARIOS[result.input.scenario].label + ' with '
+      + model.MAINTENANCE[result.input.maintenance].label
+      + ' selected. Recomputed in this browser from the visible inputs. No account, network, or external data feed is required.';
   }
 
   function updateResults(result) {
@@ -289,11 +300,11 @@
     els['retained-liters'].textContent = formatLiters(result.captured.runoffReductionL);
     els['retained-share'].textContent = percent(result.percentages.runoffReduction) + ' of before runoff';
     els['filtered-liters'].textContent = formatLiters(result.captured.filteredVolumeL);
-    els['filtered-share'].textContent = percent(result.percentages.filteredOfBefore) + ' treatment throughput';
+    els['filtered-share'].textContent = throughputShare(result.percentages.filteredOfBefore) + ' of before runoff, counted as treatment throughput';
     els['capital-cost'].textContent = formatMoney(result.costs.capitalCost);
     els['maintenance-cost'].textContent = formatMoney(result.costs.annualMaintenanceCost) + '/year maintenance';
     els['cost-liter'].textContent = formatCostPerLiter(result.costs.lifecycleCostPerLiterFiltered);
-    els['cost-liter-detail'].textContent = '$' + result.costs.lifecycleCostPer1000LFiltered.toFixed(2) + ' per 1,000 L over 10 years';
+    els['cost-liter-detail'].textContent = '$' + result.costs.lifecycleCostPer1000LFiltered.toFixed(2) + ' per 1,000 L of treatment throughput over 10 years';
 
     els['plan-advice'].textContent = buildAdvice(result);
   }
@@ -315,7 +326,7 @@
     if (result.costs.lifecycleCostPerLiterFiltered > 0.004) {
       return 'Cost per liter is rising. Remove weak placements or compare sandy soil and higher maintenance assumptions before construction.';
     }
-    return 'Strong portfolio: distributed capture and outfall polishing are working together. Export the proof and validate the highest-value site in the field.';
+    return 'Strong portfolio: distributed capture and outfall polishing are working together. Export the estimate and validate the highest-value site in the field.';
   }
 
   function updatePollutantTable(result) {
@@ -425,10 +436,10 @@
     });
   }
 
-  function proofSummary(result) {
+  function estimateSummary(result) {
     return {
       app: 'AquaPulse',
-      deterministicProofCode: result.proofCode,
+      deterministicSummaryCode: result.summaryCode,
       model: result.meta,
       input: result.input,
       before: result.before,
@@ -436,12 +447,12 @@
       captured: result.captured,
       percentages: result.percentages,
       costs: result.costs,
-      note: 'Planning estimate generated locally. Validate with field measurements and engineering review before construction.'
+      note: 'Planning estimate for a synthetic example catchment, generated locally. Filtered liters are treatment throughput and can count the same water more than once. Validate with field measurements and engineering review before construction.'
     };
   }
 
   function updateJsonPreview(result) {
-    els['json-preview'].textContent = JSON.stringify(proofSummary(result), null, 2);
+    els['json-preview'].textContent = JSON.stringify(estimateSummary(result), null, 2);
   }
 
   function render() {
@@ -449,7 +460,7 @@
     state.result = model.computePlan(state.current);
     state.marginal = model.computeMarginalBenefits(state.current);
     syncOutputs();
-    updateProof(state.result);
+    updateEstimate(state.result);
     updateMapAndSites(state.result);
     updateResults(state.result);
     updatePollutantTable(state.result);
@@ -486,7 +497,7 @@
     els['demo-countdown'].textContent = 'Done';
     els['demo-bar'].style.width = '100%';
     setDemoStep(DEMO_MESSAGES.length - 1);
-    els['demo-status'].textContent = 'Judge demo complete. The proof card above is deterministic and recalculates live for any input.';
+    els['demo-status'].textContent = 'Judge demo complete. The estimate card above is a deterministic planning estimate, calculated with High maintenance selected, and it recalculates live for any input.';
     els['judge-demo'].querySelector('span').textContent = 'Replay 30-second Judge Demo';
   }
 
@@ -550,7 +561,7 @@
     els['export-status'].textContent = message;
   }
 
-  function copyProof() {
+  function copyEstimate() {
     const text = els['json-preview'].textContent;
     const fallback = () => {
       const area = document.createElement('textarea');
@@ -562,40 +573,40 @@
       area.select();
       const copied = document.execCommand('copy');
       area.remove();
-      setExportStatus(copied ? 'Copied deterministic JSON proof.' : 'Copy failed. Select the JSON preview manually.');
+      setExportStatus(copied ? 'Copied deterministic JSON estimate.' : 'Copy failed. Select the JSON preview manually.');
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
-        setExportStatus('Copied deterministic JSON proof.');
+        setExportStatus('Copied deterministic JSON estimate.');
       }, fallback);
     } else {
       fallback();
     }
   }
 
-  function downloadProof() {
+  function downloadEstimate() {
     const blob = new Blob([els['json-preview'].textContent], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'aquapulse-action-proof.json';
+    link.download = 'aquapulse-action-estimate.json';
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setExportStatus('Downloaded aquapulse-action-proof.json.');
+    setExportStatus('Downloaded aquapulse-action-estimate.json.');
   }
 
   function bindExports() {
-    els['copy-summary'].addEventListener('click', copyProof);
-    els['download-json'].addEventListener('click', downloadProof);
+    els['copy-summary'].addEventListener('click', copyEstimate);
+    els['download-json'].addEventListener('click', downloadEstimate);
     els['print-brief'].addEventListener('click', () => window.print());
   }
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
       navigator.serviceWorker.register('./sw.js').catch(() => {
-        els['proof-live'].textContent = 'Live local calculation';
+        els['estimate-live'].textContent = 'Live local calculation';
       });
     }
   }

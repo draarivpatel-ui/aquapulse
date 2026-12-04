@@ -2,6 +2,8 @@
 
 AquaPulse is an offline-first interactive environmental-action planner for urban stormwater. It helps a neighborhood compare where rain gardens, bioswales, and tree trenches should be placed to reduce runoff volume and capture sediment, nutrients, and microplastic particles before they reach local waterways.
 
+The catchment shown in the planner is a synthetic example, not a real parcel. The map panel says so on the page.
+
 The project is a pure static HTML, CSS, and vanilla JavaScript application. There is no build step, no runtime package install, no external asset request, no account system, and no server-side dependency.
 
 ## Quick start
@@ -18,12 +20,20 @@ Then open the printed loopback address in a browser. All assets are local.
 
 The first screen includes a **Start 30-second Judge Demo** button. It:
 
-1. Loads the main street corridor scenario.
+1. Loads the main street corridor scenario with the **High maintenance** plan selected. The application default is Standard maintenance.
 2. Places a five-part rain garden, bioswale, and tree trench portfolio.
-3. Walks through six guided proof steps for exactly 30 seconds.
-4. Updates the live proof card with runoff reduction, TSS capture, microplastic capture, lifecycle cost per liter, and a deterministic proof code.
+3. Walks through six guided steps for exactly 30 seconds.
+4. Updates the live estimate card with runoff reduction, TSS capture, microplastic capture, lifecycle cost per liter, and a deterministic summary code.
 
-The proof card is not a static screenshot. It is recalculated locally whenever an input changes.
+The estimate card is a planning estimate, not a measurement and not a static screenshot. It is recalculated locally whenever an input changes, and it names the maintenance plan behind its numbers. For the demo portfolio the model gives:
+
+| Maintenance plan | Runoff retained | TSS captured | Microplastics captured |
+| --- | ---: | ---: | ---: |
+| High (used by the demo) | 42.3% | 51.2% | 49.6% |
+| Standard (application default) | 39.5% | 44.8% | 43.3% |
+| Basic | 34.0% | 33.0% | 31.8% |
+
+Quote the 42.3% runoff-retention figure only together with its High maintenance assumption.
 
 ## What the planner measures
 
@@ -31,7 +41,7 @@ The proof card is not a static screenshot. It is recalculated locally whenever a
 | --- | --- |
 | Before runoff | Modeled annual liters reaching the waterway without the selected portfolio |
 | After runoff | Before runoff minus water retained in soil or stone storage |
-| Filtered liters | Treatment throughput entering one or more practices, including water that may be slowly released cleaner |
+| Filtered liters | Treatment throughput entering one or more practices, including water that may be slowly released cleaner. Water treated upstream and again at the outfall is counted twice, so this can exceed annual runoff |
 | TSS capture | Modeled kilograms of total suspended solids removed from discharge |
 | Microplastic capture | Modeled particle count removed from discharge |
 | Nutrient capture | Modeled kilograms of total nitrogen and total phosphorus removed from discharge |

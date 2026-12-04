@@ -142,7 +142,7 @@ main {
 }
 
 .hero-copy,
-.proof-card,
+.estimate-card,
 .panel,
 .problem-strip article {
   border: 1px solid var(--line);
@@ -151,7 +151,7 @@ main {
 }
 
 .hero-copy,
-.proof-card,
+.estimate-card,
 .panel {
   min-width: 0;
 }
@@ -352,14 +352,14 @@ h1 {
   color: #baf2bd;
 }
 
-.proof-card {
+.estimate-card {
   position: relative;
   padding: clamp(1.2rem, 2.5vw, 2rem);
   overflow: hidden;
   border-radius: var(--radius-lg);
 }
 
-.proof-card::before {
+.estimate-card::before {
   position: absolute;
   inset: -35% -35% auto auto;
   width: 18rem;
@@ -370,7 +370,7 @@ h1 {
   filter: blur(5px);
 }
 
-.proof-head,
+.estimate-head,
 .panel-head,
 .range-row {
   display: flex;
@@ -379,7 +379,7 @@ h1 {
   gap: 1rem;
 }
 
-.proof-head p {
+.estimate-head p {
   margin: 0;
   color: var(--aqua-strong);
   font-size: 0.78rem;
@@ -388,7 +388,7 @@ h1 {
   text-transform: uppercase;
 }
 
-.proof-head span,
+.estimate-head span,
 .scenario-label {
   padding: 0.25rem 0.55rem;
   border: 1px solid var(--line);
@@ -398,30 +398,30 @@ h1 {
   white-space: nowrap;
 }
 
-.proof-card h2 {
+.estimate-card h2 {
   margin-top: 1.15rem;
   font-size: clamp(1.8rem, 3vw, 2.6rem);
 }
 
-.proof-grid {
+.estimate-grid {
   display: grid;
   gap: 0.8rem;
   margin: 1.3rem 0;
 }
 
-.proof-grid div {
+.estimate-grid div {
   padding: 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.04);
 }
 
-.proof-grid dt {
+.estimate-grid dt {
   color: var(--muted);
   font-size: 0.76rem;
 }
 
-.proof-grid dd {
+.estimate-grid dd {
   margin: 0.15rem 0 0;
   color: var(--text);
   font-size: clamp(1.25rem, 2vw, 1.65rem);
@@ -429,7 +429,7 @@ h1 {
   letter-spacing: -0.04em;
 }
 
-.proof-code-row {
+.estimate-code-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -440,19 +440,19 @@ h1 {
   background: rgba(78, 213, 194, 0.08);
 }
 
-.proof-code-row span {
+.estimate-code-row span {
   color: var(--muted);
   font-size: 0.78rem;
 }
 
-.proof-code-row strong {
+.estimate-code-row strong {
   color: var(--aqua-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 1rem;
   letter-spacing: 0.05em;
 }
 
-.proof-note,
+.estimate-note,
 .panel-note {
   color: var(--muted);
   font-size: 0.82rem;
@@ -606,6 +606,10 @@ input[type="range"] {
   color: var(--muted);
   font-size: 0.78rem;
   text-align: right;
+}
+
+.map-disclosure {
+  margin: 0.6rem 0 0;
 }
 
 .map-canvas {
@@ -991,7 +995,7 @@ tbody tr:last-child td {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .proof-card {
+  .estimate-card {
     max-width: 48rem;
   }
 
@@ -1021,7 +1025,7 @@ tbody tr:last-child td {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .proof-grid,
+  .estimate-grid,
   .result-cards,
   .big-comparison {
     grid-template-columns: minmax(0, 1fr);
@@ -1096,7 +1100,7 @@ tbody tr:last-child td {
   }
 
   .hero-copy,
-  .proof-card,
+  .estimate-card,
   .panel,
   .problem-strip article {
     margin: 0 0 1rem;

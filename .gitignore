@@ -14,3 +14,9 @@ dist/
 *.p12
 *.sqlite
 *.db
+
+# Temporary browser smoke-test harnesses written by tests/run_tests.py
+.demo-smoke.tmp.html
+.demo-smoke.js
+.interaction-smoke.tmp.html
+.interaction-smoke.js

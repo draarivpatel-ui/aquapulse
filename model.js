@@ -781,7 +781,7 @@
       sites,
       stormLadder
     };
-    result.proofCode = proofCode(result);
+    result.summaryCode = summaryCode(result);
     return result;
   }
 
@@ -812,7 +812,10 @@
     });
   }
 
-  function proofCode(result) {
+  function summaryCode(result) {
+    // Short fingerprint of six rounded outputs.  It lets two people confirm they
+    // are looking at the same estimate.  It says nothing about whether the
+    // model is right.
     const fields = [
       result.before.runoffVolumeL,
       result.after.runoffVolumeL,
@@ -868,7 +871,7 @@
     installationList,
     computePlan,
     computeMarginalBenefits,
-    proofCode,
+    summaryCode,
     summarizeMassBalance
   };
 

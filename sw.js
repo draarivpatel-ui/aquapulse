@@ -1,5 +1,5 @@
 /* Offline cache for AquaPulse static assets. */
-const CACHE_NAME = 'aquapulse-static-v1';
+const CACHE_NAME = 'aquapulse-static-v2';
 const ASSETS = [
   './',
   './index.html',

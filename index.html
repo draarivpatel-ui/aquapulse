@@ -44,8 +44,8 @@
           <span>A small garden at a hot spot can outperform a larger garden in the wrong place.</span>
         </article>
         <article>
-          <strong>Proof over promises</strong>
-          <span>Every design reports liters, captured loads, and cost per liter before anyone breaks ground.</span>
+          <strong>Estimates before promises</strong>
+          <span>Every design reports modeled liters, captured loads, and cost per liter before anyone breaks ground.</span>
         </article>
       </div>
 
@@ -59,7 +59,7 @@
 
       <div class="demo-progress" aria-live="polite">
         <div class="progress-top">
-          <span id="demo-status">Judge demo ready. One click loads the corridor portfolio and walks through the proof.</span>
+          <span id="demo-status">Judge demo ready. One click loads the corridor portfolio with High maintenance selected and walks through the estimate.</span>
           <span id="demo-countdown">30 s</span>
         </div>
         <div class="progress-track" aria-hidden="true"><span id="demo-bar"></span></div>
@@ -69,40 +69,40 @@
           <li data-step="2">Route storms through the network</li>
           <li data-step="3">Quantify runoff and pollutant capture</li>
           <li data-step="4">Compare cost per liter filtered</li>
-          <li data-step="5">Read the live proof card</li>
+          <li data-step="5">Read the live estimate card</li>
         </ol>
       </div>
     </div>
 
-    <aside class="proof-card" aria-labelledby="proof-title">
-      <div class="proof-head">
-        <p>Live proof card</p>
-        <span id="proof-live">Live local calculation</span>
+    <aside class="estimate-card" aria-labelledby="estimate-title">
+      <div class="estimate-head">
+        <p>Live estimate card</p>
+        <span id="estimate-live">Live local calculation</span>
       </div>
-      <h2 id="proof-title">Quantified impact</h2>
-      <dl class="proof-grid">
+      <h2 id="estimate-title">Quantified impact</h2>
+      <dl class="estimate-grid">
         <div>
           <dt>Runoff reduction</dt>
-          <dd id="proof-runoff">--</dd>
+          <dd id="estimate-runoff">--</dd>
         </div>
         <div>
           <dt>TSS captured</dt>
-          <dd id="proof-tss">--</dd>
+          <dd id="estimate-tss">--</dd>
         </div>
         <div>
           <dt>Microplastics captured</dt>
-          <dd id="proof-mp">--</dd>
+          <dd id="estimate-mp">--</dd>
         </div>
         <div>
           <dt>Lifecycle cost</dt>
-          <dd id="proof-cost">--</dd>
+          <dd id="estimate-cost">--</dd>
         </div>
       </dl>
-      <div class="proof-code-row">
-        <span>Deterministic proof code</span>
-        <strong id="proof-code">AP-0000000</strong>
+      <div class="estimate-code-row">
+        <span>Deterministic summary code</span>
+        <strong id="estimate-code">AP-0000000</strong>
       </div>
-      <p class="proof-note">Recomputed in this browser from the visible inputs. No account, network, or external data feed is required.</p>
+      <p id="estimate-note" class="estimate-note">Planning estimate for the Main street corridor with Standard maintenance selected. Recomputed in this browser from the visible inputs. No account, network, or external data feed is required.</p>
     </aside>
   </section>
 
@@ -115,7 +115,7 @@
     <article>
       <span class="strip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2" fill="currentColor"/><circle cx="15" cy="13" r="1.5" fill="currentColor"/><circle cx="11" cy="17" r="1" fill="currentColor"/></svg></span>
       <h2>TSS and microplastics</h2>
-      <p>Suspended sediment in kilograms and particle counts in trillions, with hot spots weighted by land use.</p>
+      <p>Suspended sediment in kilograms and microplastic particle counts in the millions to hundreds of millions, with hot spots weighted by land use.</p>
     </article>
     <article>
       <span class="strip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8c4 2 10 2 14 0M7 16c3 1.5 7 1.5 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
@@ -184,6 +184,7 @@
           <h3 id="map-title">Placement map</h3>
           <span class="map-help">Click a site or use the table below. Each click cycles the practice.</span>
         </div>
+        <p class="panel-note map-disclosure">Synthetic example. This catchment, its seven sites, the pollutant loads, and the costs are invented planning assumptions, not measurements of a real place.</p>
         <div class="map-canvas" id="map-canvas" aria-label="Synthetic catchment placement map">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -284,7 +285,7 @@
           <li>A six-bin storm ladder distributes annual rainfall across 5, 10, 20, 32, 50, and 75 mm representative storms.</li>
           <li>Storage is device area times ponding depth times void ratio. Infiltration during a seven-hour event is added to effective capture capacity.</li>
           <li>Capture rises exponentially with capacity relative to routed volume and is capped by practice type.</li>
-          <li>Filtered liters are treatment throughput. Retained liters are the subset held in soil or stone and therefore reduce runoff volume.</li>
+          <li>Filtered liters are treatment throughput. Water treated at an upstream site and again at the outfall is counted twice, so filtered liters can exceed annual runoff. Retained liters are the subset held in soil or stone and therefore reduce runoff volume.</li>
           <li>Removal rates are planning assumptions, not a substitute for site-specific engineering or water-quality sampling.</li>
         </ul>
         <div class="table-wrap" role="region" aria-label="Storm ladder table" tabindex="0">
@@ -300,14 +301,14 @@
   <section id="action" class="action" aria-labelledby="action-title">
     <div class="section-head">
       <p class="eyebrow">From plan to action</p>
-      <h2 id="action-title">Export the proof, then measure the real creek.</h2>
+      <h2 id="action-title">Export the estimate, then measure the real creek.</h2>
       <p>The action brief is designed for a solo student-led pilot: adopt one outfall, recruit neighbors for observations, install or advocate for one high-value filter, and publish before-and-after measurements.</p>
     </div>
     <div class="action-grid">
       <section class="panel" aria-labelledby="brief-title">
         <h3 id="brief-title">Action brief</h3>
         <div class="export-actions">
-          <button type="button" id="copy-summary" class="btn primary">Copy JSON proof</button>
+          <button type="button" id="copy-summary" class="btn primary">Copy JSON estimate</button>
           <button type="button" id="download-json" class="btn">Download JSON</button>
           <button type="button" id="print-brief" class="btn">Print brief</button>
         </div>
@@ -328,7 +329,7 @@
 </main>
 
 <footer class="app-footer">
-  <p>AquaPulse is an offline planning prototype for environmental action. It uses transparent planning assumptions and should be paired with local engineering review and field measurements before construction.</p>
+  <p>AquaPulse is an offline planning prototype for environmental action. Its catchment is a synthetic example built on transparent planning assumptions, and its results should be paired with local engineering review and field measurements before construction.</p>
 </footer>
 </body>
 </html>

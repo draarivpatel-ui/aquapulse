@@ -172,12 +172,12 @@
     assertNear(result.costs.lifecycleCostPerLiterFiltered, 0.0025020018384134548, 1e-9, 'lifecycle cost per liter');
   });
 
-  test('proof-code-deterministic', () => {
+  test('summary-code-deterministic', () => {
     var first = model.computePlan(model.createDemoState());
     var second = model.computePlan(model.createDemoState());
-    assertEqual(first.proofCode, second.proofCode, 'proof repeatability');
-    assertEqual(first.proofCode, 'AP-087BT4S', 'proof regression');
-    assert(first.proofCode.indexOf('AP-') === 0, 'proof prefix');
+    assertEqual(first.summaryCode, second.summaryCode, 'summary code repeatability');
+    assertEqual(first.summaryCode, 'AP-087BT4S', 'summary code regression');
+    assert(first.summaryCode.indexOf('AP-') === 0, 'summary code prefix');
   });
 
   test('mass-balance-closes-demo', () => {
@@ -315,10 +315,38 @@
     finiteDeep(model.computePlan(model.createDemoState()), 'result');
   });
 
-  test('empty-portfolio-cost-and-proof-stable', () => {
+  test('empty-portfolio-cost-and-summary-stable', () => {
     var result = model.computePlan(model.createEmptyState());
     assertEqual(result.costs.lifecycleCostPerLiterFiltered, 0, 'empty lifecycle unit cost');
-    assertEqual(result.proofCode, 'AP-0FRERVH', 'empty proof regression');
+    assertEqual(result.summaryCode, 'AP-0FRERVH', 'empty summary code regression');
+  });
+
+  test('demo-headline-depends-on-maintenance-plan', () => {
+    // The headline runoff-retention figure is true only with High maintenance,
+    // which the demo selects.  The application default is Standard maintenance.
+    var high = model.computePlan(model.createDemoState());
+    var standardState = model.createDemoState();
+    standardState.maintenance = 'standard';
+    var standard = model.computePlan(standardState);
+    var basicState = model.createDemoState();
+    basicState.maintenance = 'low';
+    var basic = model.computePlan(basicState);
+    assertNear(high.percentages.runoffReduction, 42.34901378782918, 1e-9, 'high maintenance runoff reduction');
+    assertNear(standard.percentages.runoffReduction, 39.516751852974416, 1e-9, 'standard maintenance runoff reduction');
+    assertNear(basic.percentages.runoffReduction, 33.9771305354795, 1e-9, 'basic maintenance runoff reduction');
+    assert(high.percentages.runoffReduction > 40, 'high row should retain more than two fifths');
+    assert(standard.percentages.runoffReduction < 40, 'standard row should retain less than two fifths');
+    assertEqual(model.MAINTENANCE[high.input.maintenance].label, 'High maintenance', 'demo maintenance label');
+    assertEqual(model.DEFAULT_STATE.maintenance, 'standard', 'application default maintenance');
+    assertEqual(high.summaryCode, 'AP-087BT4S', 'high maintenance summary code');
+    assertEqual(standard.summaryCode, 'AP-092NM84', 'standard maintenance summary code');
+  });
+
+  test('particle-counts-are-millions-not-trillions', () => {
+    var result = model.computePlan(model.createDemoState());
+    assert(result.before.microplasticParticles > 1000000, 'baseline particles should exceed one million');
+    assert(result.before.microplasticParticles < 1000000000, 'baseline particles should stay below one billion');
+    assertNear(result.before.microplasticParticles, 30873024, 1e-9, 'baseline particles');
   });
 
   tests.forEach((entry) => {
