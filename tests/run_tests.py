@@ -60,7 +60,9 @@ def required_files_present():
 @test('runtime-asset-references-local-only')
 def runtime_asset_references_local_only():
     html = read('index.html')
-    refs = re.findall(r'\b(?:src|href)=["\']([^"\']+)["\']', html)
+    canonical = '<link rel="canonical" href="https://aariv.xyz/aquapulse/" />'
+    assert canonical in html, 'exact canonical link missing'
+    refs = re.findall(r'\b(?:src|href)=["\']([^"\']+)["\']', html.replace(canonical, ''))
     bad = [ref for ref in refs if not (ref.startswith('./') or ref.startswith('#'))]
     assert not bad, 'nonlocal or absolute references: ' + ', '.join(bad)
     combined = '\n'.join(read(name) for name in ['app.js', 'model.js', 'styles.css', 'sw.js', 'manifest.webmanifest'])
